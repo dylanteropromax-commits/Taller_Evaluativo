@@ -1,11 +1,10 @@
 import os
-from os import path
 from pathlib import Path
 from dotenv import load_dotenv
 from pymysql import connect
 from pymysql.cursors import DictCursor
 
-load_dotenv(path(_file_).resolve().parents[1]/".env")
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 def conectar():
     return connect(
