@@ -1,121 +1,84 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useState } from 'react'
 import './App.css'
 
+const API_URL = '/api/lotes'
+const FORM_INICIAL = { nombre: '', m2: '' }
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [lotes, setLotes] = useState([])
+  const [form, setForm] = useState(FORM_INICIAL)
+  const [error, setError] = useState('')
+
+  const cargar = async () => {
+    setError('')
+    try {
+      const res = await fetch(API_URL)
+      if (!res.ok) throw new Error(`No se pudieron cargar los lotes (${res.status})`)
+      const data = await res.json()
+      setLotes(data)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  useEffect(() => {
+    cargar()
+  }, [])
+
+  const crear = async (e) => {
+    e.preventDefault()
+    setError('')
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre: form.nombre, m2: Number(form.m2) }),
+      })
+      if (!res.ok) throw new Error(`No se pudo crear el lote (${res.status})`)
+      setForm(FORM_INICIAL)
+      cargar()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const eliminar = async (id) => {
+    setError('')
+    try {
+      const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' })
+      if (!res.ok) throw new Error(`No se pudo eliminar el lote (${res.status})`)
+      cargar()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const setCampo = (campo) => (e) => {
+    setForm({ ...form, [campo]: e.target.value })
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    <main className="app">
+      <h1>Lotes de semillas</h1>
+      <form onSubmit={crear} className="form">
+        <label>Nombre <input value={form.nombre} onChange={setCampo('nombre')} required /></label>
+        <label>Metros cuadrados <input type="number" step="0.01" min="0" value={form.m2} onChange={setCampo('m2')} required /></label>
+        <button type="submit">Crear lote</button>
+      </form>
+      {error && <p className="error">{error}</p>}
+      <button type="button" onClick={cargar}>Actualizar</button>
+      <table>
+        <thead><tr><th>ID</th><th>Nombre</th><th>m2</th><th>Acciones</th></tr></thead>
+        <tbody>
+          {lotes.map(({ id, nombre, m2 }) => (
+            <tr key={id}>
+              <td>{id}</td><td>{nombre}</td><td>{m2}</td>
+              <td><button type="button" onClick={() => eliminar(id)}>Eliminar</button></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </main>
   )
 }
 
