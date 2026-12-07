@@ -1,0 +1,15 @@
+main {
+    background-color: rgb(243, 243, 243);
+}
+h1, label {
+    color: green;
+}
+thead{
+    color: greenyellow;
+}
+
+tbody{
+    color: black;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    border: 1px
+}
