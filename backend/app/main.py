@@ -25,5 +25,12 @@ def crear_lote(lote: LoteNuevo):
         conexion.commit()
     return {"mensaje": "Se ha creado un nuevo lote"}
 
+@app.delete("/lotes/{lote_id}")
+def eliminar_lote(lote_id: int):
+    with conectar() as conexion:
+        with conexion.cursor() as cursor:
+            cursor.execute("DELETE FROM lotes WHERE id = %s", (lote_id,))
+        conexion.commit()
+    return {"mensaje": "Lote eliminado"}
 
 
