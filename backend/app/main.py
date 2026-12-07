@@ -14,6 +14,16 @@ def obtener_lotes():
             return cursor.fetchall()
 
 
+@app.post("/lotes")
+def crear_lote(lote: LoteNuevo):
+    with conectar() as conexion:
+        with conexion.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO lotes (nombre, m2) VALUES (%s, %s)",
+                (lote.nombre, lote.m2),
+            )
+        conexion.commit()
+    return {"mensaje": "Se ha creado un nuevo lote"}
 
 
 
